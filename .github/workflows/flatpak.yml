@@ -1,0 +1,32 @@
+name: Flatpak Build
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: flathub/flathub-github-actions:latest
+      options: --privileged
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          submodules: recursive
+
+      - name: Build Flatpak
+        uses: flathub/github-actions/flatpak-builder@v6
+        with:
+          bundle: tuner.flatpak
+          manifest-path: io.github.tuner_labs.tuner.yml
+          cache-key: flatpak-builder-${{ github.sha }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: flatpak-bundle
+          path: tuner.flatpak
